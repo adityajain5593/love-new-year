@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Happy New Year 2027, Siya</title>
+
+  <!-- Google Fonts with graceful system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      --bg-top: #050411;
+      --bg-mid: #130a29;
+      --bg-plum: #2c103d;
+      --gold: #f5cb6e;
+      --gold-bright: #ffdfa0;
+      --rose-gold: #ff8fa3;
+      --text-white: #f8f4ff;
+      --text-muted: rgba(235, 225, 255, 0.62);
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-script: 'Great Vibes', 'Brush Script MT', cursive, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 48% at 50% 108%, rgba(44, 16, 61, 0.95) 0%, rgba(44, 16, 61, 0.38) 48%, transparent 78%),
+        radial-gradient(ellipse 58% 42% at 15% 18%, rgba(28, 16, 62, 0.55) 0%, transparent 72%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-plum) 100%);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Full-screen cosmic background canvas */
+    #cosmic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Click-safe scene container */
+    #scenes {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Individual scenes: inactive scenes never intercept clicks */
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(3.5rem, calc(env(safe-area-inset-top) + 2rem))
+        max(1.5rem, env(safe-area-inset-right))
+        max(5rem, calc(env(safe-area-inset-bottom) + 4rem))
+        max(1.5rem, env(safe-area-inset-left));
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       MINIMAL CHROME (z-index: 50)
+       ===================================================================== */
+    #audio-btn {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(18px, env(safe-area-inset-right));
+      z-index: 50;
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 244, 255, 0.2);
+      background: rgba(19, 10, 41, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.2s ease, color 0.3s ease;
+    }
+    #audio-btn:hover {
+      border-color: rgba(245, 203, 110, 0.58);
+      color: var(--gold-bright);
+      background: rgba(245, 203, 110, 0.12);
+    }
+    #audio-btn:active { transform: scale(0.92); }
+
+    #back-btn {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: max(18px, env(safe-area-inset-left));
+      z-index: 50;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 244, 255, 0.14);
+      background: rgba(19, 10, 41, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(248, 244, 255, 0.68);
+      font-size: 1.4rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    #back-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #back-btn:hover {
+      color: var(--gold-bright);
+      border-color: rgba(245, 203, 110, 0.45);
+    }
+
+    #progress-dots {
+      position: fixed;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .p-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(248, 244, 255, 0.24);
+      cursor: pointer;
+      transition: width 0.38s var(--ease), background 0.35s ease, box-shadow 0.35s ease;
+    }
+    .p-dot:hover { background: rgba(255, 223, 160, 0.58); }
+    .p-dot.active {
+      width: 22px;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(245, 203, 110, 0.72);
+    }
+
+    /* =====================================================================
+       SHARED TYPOGRAPHY & BUTTONS
+       ===================================================================== */
+    .gold-script {
+      font-family: var(--font-script);
+      font-weight: 400;
+      color: var(--gold-bright);
+      text-shadow: 0 0 26px rgba(245, 203, 110, 0.42);
+    }
+    .gold-serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold-bright);
+      text-shadow: 0 0 24px rgba(245, 203, 110, 0.34);
+    }
+    .hint-text {
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.92; }
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 46px;
+      padding: 0.75rem 2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 223, 160, 0.62);
+      background: linear-gradient(135deg, rgba(245, 203, 110, 0.24), rgba(245, 203, 110, 0.08));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 26px rgba(245, 203, 110, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.26s var(--ease), box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease, opacity 0.55s ease;
+    }
+    .pill-btn:hover {
+      background: linear-gradient(135deg, rgba(245, 203, 110, 0.34), rgba(245, 203, 110, 0.14));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      box-shadow: 0 0 34px rgba(245, 203, 110, 0.36);
+      transform: translateY(-2px);
+    }
+    .pill-btn:active { transform: scale(0.96); }
+
+    .pill-btn-quiet {
+      background: rgba(248, 244, 255, 0.06);
+      border-color: rgba(248, 244, 255, 0.26);
+      box-shadow: none;
+    }
+
+    .fade-action {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), visibility 0.6s ease;
+    }
+    .fade-action.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       SCENE 0 — OPENING TITLE
+       ===================================================================== */
+    .s0-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(2.5rem, 7.2vw, 4.9rem);
+      line-height: 1.06;
+      letter-spacing: 0.01em;
+      color: var(--text-white);
+    }
+    .s0-name {
+      display: block;
+      font-size: clamp(3.9rem, 12vw, 7.4rem);
+      line-height: 1.02;
+      margin: 0.08rem 0 1.25rem;
+    }
+    .s0-sub {
+      font-size: clamp(0.96rem, 2.2vw, 1.12rem);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 2.6rem;
+    }
+
+    /* =====================================================================
+       SCENE 1 — FLOATING SKY LANTERN (LALTAIN) — NO CONTINUE BUTTON
+       ===================================================================== */
+    #scene-1 {
+      justify-content: center;
+      gap: 0;
+    }
+    .s1-heading {
+      font-size: clamp(1.95rem, 5vw, 2.9rem);
+      margin-bottom: 1.65rem;
+      transition: opacity 0.7s ease;
+    }
+    .lantern-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      margin-bottom: 1.25rem;
+    }
+    #hero-lantern {
+      width: clamp(172px, 36vw, 232px);
+      height: auto;
+      animation: lanternIdle 4.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 42px rgba(245, 168, 72, 0.56));
+      transform-origin: center center;
+    }
+    #hero-lantern.rising {
+      animation: lanternRise 2.35s cubic-bezier(0.32, 0.04, 0.34, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes lanternIdle {
+      0%, 100% { transform: translateY(0) rotate(-1.4deg); }
+      50% { transform: translateY(-14px) rotate(1.4deg); }
+    }
+    @keyframes lanternRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(1) rotate(0deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 58px rgba(255, 223, 160, 0.92));
+      }
+      38% {
+        transform: translateY(-28vh) translateX(12px) scale(0.84) rotate(2.5deg);
+        opacity: 0.96;
+        filter: drop-shadow(0 0 68px rgba(255, 223, 160, 0.95));
+      }
+      72% {
+        transform: translateY(-60vh) translateX(-10px) scale(0.62) rotate(-2deg);
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-96vh) translateX(8px) scale(0.36) rotate(1.5deg);
+        opacity: 0;
+        filter: drop-shadow(0 0 44px rgba(255, 223, 160, 0.45));
+      }
+    }
+    .flame-core {
+      transform-origin: 100px 186px;
+      animation: flameFlicker 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes flameFlicker {
+      from { transform: scale(0.92); opacity: 0.88; }
+      to { transform: scale(1.1); opacity: 1; }
+    }
+    #s1-whisper {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+      color: var(--gold-bright);
+      text-shadow: 0 0 22px rgba(245, 203, 110, 0.52);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.85s ease, transform 0.85s var(--ease);
+      min-height: 1.8rem;
+      pointer-events: none;
+    }
+    #s1-whisper.show {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       SCENE 2 — A NOTE FOR YOU (FLOATING TEXT, NO BOX)
+       ===================================================================== */
+    .note-wrap {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+    .note-heading {
+      font-size: clamp(2.1rem, 5.2vw, 3.15rem);
+      margin-bottom: 1.5rem;
+    }
+    .note-body {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 2.8vw, 1.52rem);
+      font-weight: 400;
+      line-height: 1.62;
+      color: var(--text-white);
+      white-space: pre-wrap;
+      min-height: 14rem;
+      text-shadow: 0 2px 16px rgba(5, 4, 17, 0.65);
+    }
+    .note-cursor {
+      display: inline-block;
+      width: 1.5px;
+      height: 1.05em;
+      background: var(--gold-bright);
+      vertical-align: -0.15em;
+      margin-left: 2px;
+      animation: blinkCursor 0.8s steps(2, start) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .note-sign {
+      width: 100%;
+      text-align: right;
+      font-size: clamp(2.2rem, 5vw, 3rem);
+      margin-top: 0.9rem;
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.85s ease, transform 0.85s var(--ease);
+    }
+    .note-sign.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       SCENE 3 — 3 FIREWORK ROCKETS
+       ===================================================================== */
+    #scene-3 {
+      justify-content: space-between;
+      padding-top: max(4rem, calc(env(safe-area-inset-top) + 2.6rem));
+      padding-bottom: max(5.2rem, calc(env(safe-area-inset-bottom) + 4.2rem));
+    }
+    .s3-wishes {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 7.2rem;
+    }
+    .wish-line {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.25rem, 3.2vw, 1.85rem);
+      color: var(--gold-bright);
+      text-shadow: 0 0 22px rgba(245, 203, 110, 0.44);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s ease, transform 0.65s var(--ease);
+    }
+    .wish-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .s3-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+    }
+    .rockets-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(1.6rem, 7vw, 4rem);
+      height: 152px;
+    }
+    .rocket-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      transform-origin: bottom center;
+      animation: rocketSway 3.1s ease-in-out infinite;
+      transition: transform 0.3s var(--ease), filter 0.3s ease, opacity 0.4s ease;
+    }
+    .rocket-btn[data-idx="0"] { animation-delay: 0s; filter: drop-shadow(0 0 14px rgba(245, 203, 110, 0.36)); }
+    .rocket-btn[data-idx="1"] { animation-delay: 0.6s; filter: drop-shadow(0 0 14px rgba(255, 143, 163, 0.36)); }
+    .rocket-btn[data-idx="2"] { animation-delay: 1.2s; filter: drop-shadow(0 0 14px rgba(255, 223, 160, 0.4)); }
+    @keyframes rocketSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .rocket-btn:hover:not(.launched) {
+      transform: translateY(-8px) scale(1.06);
+      animation-play-state: paused;
+    }
+    .rocket-btn.launched {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.6);
+    }
+
+    /* =====================================================================
+       SCENE 4 — WHAT I PROMISE YOU IN 2027
+       ===================================================================== */
+    .s4-heading {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.08;
+      color: var(--text-white);
+    }
+    .s4-sub {
+      display: block;
+      font-size: clamp(2.15rem, 5.4vw, 3.2rem);
+      margin-bottom: 1.9rem;
+    }
+    .promise-stage {
+      position: relative;
+      width: min(88vw, 380px);
+      height: 196px;
+      perspective: 900px;
+      margin-bottom: 1.35rem;
+      cursor: pointer;
+    }
+    .promise-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1.8rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      background: linear-gradient(145deg, rgba(255, 232, 178, 0.96) 0%, rgba(242, 198, 108, 0.92) 55%, rgba(226, 168, 72, 0.95) 100%);
+      color: #241436;
+      border: 1px solid rgba(255, 250, 232, 0.8);
+      box-shadow:
+        0 20px 52px rgba(5, 4, 17, 0.56),
+        0 0 38px rgba(245, 203, 110, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      opacity: 0;
+      transform: translateY(18px) rotateY(-18deg) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.55s var(--ease), transform 0.6s var(--ease);
+    }
+    .promise-card.active {
+      opacity: 1;
+      transform: translateY(0) rotateY(0deg) scale(1);
+    }
+    .promise-card.exit {
+      opacity: 0;
+      transform: translateY(-22px) rotateY(16deg) scale(0.93);
+    }
+    .promise-seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(168, 56, 86, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9e2d4f;
+      font-size: 0.92rem;
+    }
+    .promise-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.38rem, 3.6vw, 1.72rem);
+      line-height: 1.3;
+      color: #241436;
+    }
+    .promise-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1.35rem;
+    }
+    .promise-idx {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+    }
+
+    /* =====================================================================
+       SCENE 5 — MIDNIGHT CHAMPAGNE TOAST
+       ===================================================================== */
+    .toast-layout {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: center;
+      gap: 1.8rem;
+    }
+    @media (min-width: 768px) {
+      .toast-layout {
+        flex-direction: row;
+        text-align: left;
+        gap: 3.5rem;
+      }
+      .toast-copy {
+        align-items: flex-start !important;
+      }
+    }
+    .toast-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 400px;
+    }
+    .s5-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(2rem, 4.8vw, 3rem);
+      line-height: 1.08;
+      color: var(--text-white);
+    }
+    .s5-script {
+      display: block;
+      font-size: clamp(2.4rem, 5.8vw, 3.5rem);
+      line-height: 1.06;
+      margin: 0.1rem 0 0.85rem;
+    }
+    .s5-sub {
+      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+      font-weight: 300;
+      line-height: 1.62;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      transition: opacity 0.4s ease;
+    }
+    .flutes-stage {
+      position: relative;
+      width: 220px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flute {
+      position: absolute;
+      transform-origin: bottom center;
+      transition: transform 0.72s cubic-bezier(0.34, 1.48, 0.42, 1);
+      filter: drop-shadow(0 12px 26px rgba(245, 203, 110, 0.24));
+    }
+    #flute-left { transform: translateX(-48px) rotate(-7deg); }
+    #flute-right { transform: translateX(48px) rotate(7deg); }
+    .flutes-stage.clinked #flute-left { transform: translateX(-14px) rotate(13deg); }
+    .flutes-stage.clinked #flute-right { transform: translateX(14px) rotate(-13deg); }
+    .svg-bubble {
+      animation: riseSvgBubble 2.4s ease-in infinite;
+    }
+    @keyframes riseSvgBubble {
+      0% { transform: translateY(0); opacity: 0.9; }
+      100% { transform: translateY(-56px); opacity: 0; }
+    }
+
+    /* =====================================================================
+       SCENE 6 — 2-BEAT POETIC FINALE
+       ===================================================================== */
+    #finale-beat-1 {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 2rem;
+      transition: opacity 0.9s ease;
+    }
+    .b1-line {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(2rem, 5.2vw, 3.3rem);
+      color: var(--gold-bright);
+      text-shadow: 0 0 28px rgba(245, 203, 110, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.85s ease, transform 0.85s var(--ease);
+    }
+    .b1-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #finale-beat-2 {
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 1.1s ease, transform 1.1s var(--ease), visibility 1.1s ease;
+    }
+    #finale-beat-2.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .f-eyebrow {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+    .f-gold-line {
+      display: block;
+      font-family: var(--font-script);
+      font-size: clamp(2.8rem, 8.2vw, 5.1rem);
+      line-height: 1.08;
+      background: linear-gradient(90deg, #ffdfa0 0%, #f5cb6e 50%, #ff8fa3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(245, 203, 110, 0.28));
+    }
+    .f-closing {
+      max-width: 470px;
+      font-size: clamp(0.96rem, 2.2vw, 1.12rem);
+      font-weight: 300;
+      line-height: 1.65;
+      color: rgba(248, 244, 255, 0.86);
+      margin: 1.15rem 0 0.85rem;
+    }
+    .f-sign {
+      font-size: clamp(2rem, 4.8vw, 2.8rem);
+      margin-bottom: 1.9rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport live cosmic canvas -->
+  <canvas id="cosmic-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top-Right Audio Icon (ONLY top chrome element) -->
+  <button id="audio-btn" type="button" aria-label="Toggle music">
+    <svg id="icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Bottom-Left Quiet Back Chevron -->
+  <button id="back-btn" type="button" aria-label="Previous scene">&#8249;</button>
+
+  <!-- Bottom-Center 7 Progress Dots -->
+  <nav id="progress-dots" aria-label="Scene navigation"></nav>
+
+  <!-- Click-safe Scenes Container -->
+  <main id="scenes">
+
+    <!-- SCENE 0 — OPENING TITLE -->
+    <section class="scene active" data-scene="0">
+      <h1 class="s0-title">Happy New Year,</h1>
+      <span class="s0-name gold-script">Siya</span>
+      <p class="s0-sub">I wanted to be the first.</p>
+      <button class="pill-btn" id="open-btn" type="button">Open &rarr;</button>
+    </section>
+
+    <!-- SCENE 1 — FLOATING SKY LANTERN / LALTAIN (NO CONTINUE BUTTON) -->
+    <section class="scene" data-scene="1" id="scene-1">
+      <h2 class="s1-heading gold-serif" id="s1-heading">I wrote you something</h2>
+
+      <button class="lantern-btn" id="lantern-trigger" type="button" aria-label="Tap the sky lantern">
+        <svg id="hero-lantern" viewBox="0 0 200 244" fill="none">
+          <defs>
+            <radialGradient id="paperGlow" cx="50%" cy="62%" r="60%">
+              <stop offset="0%" stop-color="#fff8d6"></stop>
+              <stop offset="36%" stop-color="#ffcf6e"></stop>
+              <stop offset="74%" stop-color="#ee8834"></stop>
+              <stop offset="100%" stop-color="#a23822"></stop>
+            </radialGradient>
+            <radialGradient id="haloGlow" cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.34"></stop>
+              <stop offset="100%" stop-color="#ffdfa0" stop-opacity="0"></stop>
+            </radialGradient>
+          </defs>
+          <!-- Soft outer halo -->
+          <circle cx="100" cy="118" r="96" fill="url(#haloGlow)"></circle>
+          <!-- Lantern body -->
+          <path d="M56 38 C56 22, 144 22, 144 38 L166 134 C170 162, 146 190, 128 200 L72 200 C54 190, 30 162, 34 134 Z" fill="url(#paperGlow)"></path>
+          <!-- Delicate paper ribs -->
+          <path d="M74 28 C62 88, 62 142, 82 198" stroke="#6e2210" stroke-opacity="0.22" stroke-width="1.6"></path>
+          <path d="M126 28 C138 88, 138 142, 118 198" stroke="#6e2210" stroke-opacity="0.22" stroke-width="1.6"></path>
+          <path d="M100 26 L100 198" stroke="#6e2210" stroke-opacity="0.1" stroke-width="1.2"></path>
+          <path d="M40 84 Q100 94 160 84" stroke="#6e2210" stroke-opacity="0.15" stroke-width="1.3"></path>
+          <path d="M36 136 Q100 146 164 136" stroke="#6e2210" stroke-opacity="0.15" stroke-width="1.3"></path>
+          <!-- Subtle warm crimson heart emblem -->
+          <path d="M100 124 C100 124 81 110 81 98 C81 90 87 85 93 85 C97 85 100 88 100 91 C100 88 103 85 107 85 C113 85 119 90 119 98 C119 110 100 124 100 124 Z" fill="#c83e4d" fill-opacity="0.86"></path>
+          <!-- Flickering base flame -->
+          <g class="flame-core">
+            <ellipse cx="100" cy="198" rx="18" ry="7" fill="#fff3bc" fill-opacity="0.92"></ellipse>
+            <path d="M100 174 C107 183, 109 192, 100 197 C91 192, 93 183, 100 174 Z" fill="#ffffff"></path>
+          </g>
+          <!-- Rim ring -->
+          <ellipse cx="100" cy="200" rx="28" ry="4.5" stroke="#58220f" stroke-width="2.6" fill="none"></ellipse>
+        </svg>
+      </button>
+
+      <div class="hint-text" id="s1-hint">Tap the lantern &uarr;</div>
+      <div id="s1-whisper">Floating up to 2027...</div>
+    </section>
+
+    <!-- SCENE 2 — A NOTE FOR YOU (FLOATING TEXT, NO BOX) -->
+    <section class="scene" data-scene="2" id="scene-2">
+      <div class="note-wrap" id="note-wrap">
+        <h2 class="note-heading gold-serif">A note for you</h2>
+        <div class="note-body" id="note-body"></div>
+        <div class="note-sign gold-script" id="note-sign">&mdash; Aditya</div>
+        <button class="pill-btn fade-action" id="s2-next-btn" type="button">Make a wish &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCENE 3 — 3 FIREWORK ROCKETS -->
+    <section class="scene" data-scene="3" id="scene-3">
+      <div class="s3-wishes">
+        <div class="wish-line" id="wish-0"></div>
+        <div class="wish-line" id="wish-1"></div>
+        <div class="wish-line" id="wish-2"></div>
+      </div>
+
+      <div class="s3-bottom">
+        <div class="rockets-row">
+          <!-- Rocket 1: Golden Willow -->
+          <button class="rocket-btn" data-idx="0" type="button" aria-label="Launch golden willow firework">
+            <svg width="56" height="142" viewBox="0 0 64 160" fill="none">
+              <rect x="30" y="94" width="4" height="62" rx="2" fill="#b47e4f"></rect>
+              <path d="M18 38 L32 8 L46 38 Z" fill="#f5cb6e"></path>
+              <rect x="18" y="38" width="28" height="58" rx="4" fill="#c0394d"></rect>
+              <path d="M18 52 L46 42 L46 53 L18 63 Z" fill="#ffdfa0"></path>
+              <path d="M18 76 L46 66 L46 77 L18 87 Z" fill="#ffdfa0"></path>
+              <circle cx="32" cy="100" r="3.2" fill="#fff5cc"></circle>
+            </svg>
+          </button>
+
+          <!-- Rocket 2: Rose & Violet Chrysanthemum -->
+          <button class="rocket-btn" data-idx="1" type="button" aria-label="Launch rose and violet chrysanthemum firework">
+            <svg width="60" height="152" viewBox="0 0 68 172" fill="none">
+              <rect x="32" y="100" width="4" height="66" rx="2" fill="#b47e4f"></rect>
+              <path d="M18 40 L34 6 L50 40 Z" fill="#ff8fa3"></path>
+              <rect x="18" y="40" width="32" height="62" rx="4" fill="#6b3fa0"></rect>
+              <path d="M18 55 L50 44 L50 56 L18 67 Z" fill="#f5cb6e"></path>
+              <path d="M18 79 L50 68 L50 80 L18 91 Z" fill="#ff8fa3"></path>
+              <circle cx="34" cy="106" r="3.4" fill="#fff5cc"></circle>
+            </svg>
+          </button>
+
+          <!-- Rocket 3: Grand Golden Heart -->
+          <button class="rocket-btn" data-idx="2" type="button" aria-label="Launch golden heart firework">
+            <svg width="56" height="142" viewBox="0 0 64 160" fill="none">
+              <rect x="30" y="94" width="4" height="62" rx="2" fill="#b47e4f"></rect>
+              <path d="M18 38 L32 8 L46 38 Z" fill="#ffdfa0"></path>
+              <rect x="18" y="38" width="28" height="58" rx="4" fill="#9c3c62"></rect>
+              <path d="M18 52 L46 42 L46 53 L18 63 Z" fill="#ffdfa0"></path>
+              <path d="M18 76 L46 66 L46 77 L18 87 Z" fill="#f5cb6e"></path>
+              <circle cx="32" cy="100" r="3.2" fill="#fff5cc"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hint-text" id="s3-hint">Tap each rocket to launch</div>
+        <button class="pill-btn fade-action" id="s3-next-btn" type="button">My promises &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCENE 4 — WHAT I PROMISE YOU IN 2027 -->
+    <section class="scene" data-scene="4">
+      <h2 class="s4-heading">What I promise you</h2>
+      <span class="s4-sub gold-serif">in 2027</span>
+
+      <div class="promise-stage" id="promise-stage" role="button" tabindex="0" aria-label="Tap to reveal next promise"></div>
+
+      <div class="promise-meta">
+        <div class="hint-text" id="s4-hint">Tap the card</div>
+        <div class="promise-idx" id="promise-idx">1 / 5</div>
+      </div>
+
+      <button class="pill-btn fade-action" id="s4-next-btn" type="button">A toast &rarr;</button>
+    </section>
+
+    <!-- SCENE 5 — MIDNIGHT CHAMPAGNE TOAST -->
+    <section class="scene" data-scene="5">
+      <div class="toast-layout">
+        <div class="toast-copy">
+          <h2 class="s5-title">My first toast of 2027</h2>
+          <span class="s5-script gold-script">is to you, Siya.</span>
+          <p class="s5-sub" id="s5-sub">And to every dream that&rsquo;s yours in 2027.</p>
+          <button class="pill-btn" id="toast-btn" type="button">Make a toast &#129346;</button>
+        </div>
+
+        <div class="flutes-stage" id="flutes-stage" aria-hidden="true">
+          <span class="flute" id="flute-left">
+            <svg width="86" height="222" viewBox="0 0 86 230" fill="none">
+              <defs>
+                <linearGradient id="champFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff0b3"></stop>
+                  <stop offset="100%" stop-color="#d89b38"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M23 56 L63 56 L59 112 C58 128, 49 136, 43 136 C37 136, 28 128, 27 112 Z" fill="url(#champFill)" fill-opacity="0.9"></path>
+              <circle class="svg-bubble" cx="35" cy="118" r="1.9" fill="#fffbe6"></circle>
+              <circle class="svg-bubble" cx="48" cy="124" r="1.5" fill="#fffbe6" style="animation-delay:0.8s"></circle>
+              <path d="M20 20 L66 20 L61 112 C59 130, 50 139, 43 139 C36 139, 27 130, 25 112 Z" stroke="#f8f4ff" stroke-opacity="0.68" stroke-width="1.6"></path>
+              <rect x="41" y="139" width="4" height="68" fill="#f8f4ff" fill-opacity="0.5"></rect>
+              <ellipse cx="43" cy="209" rx="22" ry="5.5" fill="#f8f4ff" fill-opacity="0.3"></ellipse>
+            </svg>
+          </span>
+          <span class="flute" id="flute-right">
+            <svg width="86" height="222" viewBox="0 0 86 230" fill="none">
+              <path d="M23 56 L63 56 L59 112 C58 128, 49 136, 43 136 C37 136, 28 128, 27 112 Z" fill="url(#champFill)" fill-opacity="0.9"></path>
+              <circle class="svg-bubble" cx="37" cy="122" r="1.8" fill="#fffbe6" style="animation-delay:0.4s"></circle>
+              <circle class="svg-bubble" cx="49" cy="114" r="2" fill="#fffbe6" style="animation-delay:1.1s"></circle>
+              <path d="M20 20 L66 20 L61 112 C59 130, 50 139, 43 139 C36 139, 27 130, 25 112 Z" stroke="#f8f4ff" stroke-opacity="0.68" stroke-width="1.6"></path>
+              <rect x="41" y="139" width="4" height="68" fill="#f8f4ff" fill-opacity="0.5"></rect>
+              <ellipse cx="43" cy="209" rx="22" ry="5.5" fill="#f8f4ff" fill-opacity="0.3"></ellipse>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6 — 2-BEAT POETIC FINALE -->
+    <section class="scene" data-scene="6">
+      <div id="finale-beat-1">
+        <div class="b1-line" id="b1-0">Every wish,</div>
+        <div class="b1-line" id="b1-1">every promise,</div>
+      </div>
+
+      <div id="finale-beat-2">
+        <div class="f-eyebrow">...and they all lead back to you.</div>
+        <span class="f-gold-line">You are my 2027.</span>
+        <span class="f-gold-line">You are my love.</span>
+        <p class="f-closing">Walking into 2027 by your side is the best thing in my life.</p>
+        <div class="f-sign gold-script">&mdash; Always yours, Aditya</div>
+        <button class="pill-btn pill-btn-quiet" id="replay-btn" type="button">&#8635; Replay</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TOTAL_SCENES = 7;
+
+      /* ===================================================================
+         CENTRALIZED TIMER MANAGER (clears on every goToScene)
+         =================================================================== */
+      var activeTimers = [];
+      function schedule(fn, delay) {
+        var id = setTimeout(fn, delay);
+        activeTimers.push(id);
+        return id;
+      }
+      function clearAllTimers() {
+        while (activeTimers.length) {
+          clearTimeout(activeTimers.pop());
+        }
+      }
+
+      /* ===================================================================
+         1. ROCK-SOLID PROCEDURAL WEB AUDIO ENGINE
+            - Stereo convolution reverb + gentle low-pass master bus
+            - Slow ambient felt-piano ballad loop (4.2s/chord)
+            - Safe autoplay + capture-phase retry unlock + no double-toggle
+         =================================================================== */
+      var audioCtx = null;
+      var masterGain = null;
+      var reverbNode = null;
+      var musicStarted = false;
+      var userMuted = false;
+      var chordTimer = null;
+      var melodyTimer = null;
+      var chordStep = 0;
+
+      // Fmaj7 → G6 → Em7 → Am7 → Dm7 → G → Cmaj7 → Cmaj7
+      var CHORDS = [
+        { bass: 87.31,  notes: [174.61, 220.00, 261.63, 329.63] },
+        { bass: 98.00,  notes: [196.00, 246.94, 293.66, 329.63] },
+        { bass: 82.41,  notes: [164.81, 196.00, 246.94, 293.66] },
+        { bass: 110.00, notes: [164.81, 220.00, 261.63, 329.63] },
+        { bass: 146.83, notes: [174.61, 220.00, 261.63, 329.63] },
+        { bass: 98.00,  notes: [196.00, 246.94, 293.66, 392.00] },
+        { bass: 130.81, notes: [196.00, 246.94, 261.63, 329.63] },
+        { bass: 130.81, notes: [196.00, 261.63, 329.63, 392.00] }
+      ];
+      var MELODY = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50];
+
+      var iconOn = document.getElementById('icon-on');
+      var iconOff = document.getElementById('icon-off');
+
+      function updateAudioIcon() {
+        var live = Boolean(audioCtx && audioCtx.state === 'running' && musicStarted && !userMuted);
+        if (iconOn) iconOn.style.display = live ? 'block' : 'none';
+        if (iconOff) iconOff.style.display = live ? 'none' : 'block';
+      }
+
+      function createStereoImpulse(ctx, seconds, decay) {
+        try {
+          var len = Math.floor(ctx.sampleRate * seconds);
+          var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+          for (var ch = 0; ch < 2; ch++) {
+            var data = buf.getChannelData(ch);
+            for (var i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+            }
+          }
+          return buf;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function initAudio() {
+        if (audioCtx) return true;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audioCtx = new AC();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0001;
+
+          var masterFilter = audioCtx.createBiquadFilter();
+          masterFilter.type = 'lowpass';
+          masterFilter.frequency.value = 2600;
+          masterGain.connect(masterFilter);
+          masterFilter.connect(audioCtx.destination);
+
+          var ir = createStereoImpulse(audioCtx, 2.5, 2.4);
+          if (ir) {
+            reverbNode = audioCtx.createConvolver();
+            reverbNode.buffer = ir;
+            var wet = audioCtx.createGain();
+            wet.gain.value = 0.44;
+            reverbNode.connect(wet);
+            wet.connect(masterGain);
+          }
+
+          audioCtx.onstatechange = function () {
+            if (audioCtx && audioCtx.state === 'running' && !userMuted && !musicStarted) {
+              startMusicLoops();
+            }
+            updateAudioIcon();
+          };
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function unlockSilentBuffer() {
+        if (!audioCtx) return;
+        try {
+          var buf = audioCtx.createBuffer(1, 1, 22050);
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          if (typeof src.start === 'function') src.start(0);
+        } catch (err) {}
+      }
+
+      function fadeMaster(target, dur) {
+        if (!audioCtx || !masterGain) return;
+        try {
+          var now = audioCtx.currentTime;
+          var cur = Math.max(masterGain.gain.value, 0.0001);
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(cur, now);
+          masterGain.gain.exponentialRampToValueAtTime(Math.max(target, 0.0001), now + dur);
+        } catch (err) {}
+      }
+
+      function playChord() {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        try {
+          var ch = CHORDS[chordStep % CHORDS.length];
+          chordStep++;
+          var now = audioCtx.currentTime;
+
+          var lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(680, now);
+          lp.connect(masterGain);
+          if (reverbNode) lp.connect(reverbNode);
+
+          ch.notes.forEach(function (freq, i) {
+            var osc = audioCtx.createOscillator();
+            var g = audioCtx.createGain();
+            osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.04, now + 0.65);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 4.3);
+            osc.connect(g);
+            g.connect(lp);
+            osc.start(now);
+            osc.stop(now + 4.4);
+          });
+
+          var bass = audioCtx.createOscillator();
+          var bg = audioCtx.createGain();
+          bass.type = 'sine';
+          bass.frequency.setValueAtTime(ch.bass, now);
+          bg.gain.setValueAtTime(0.0001, now);
+          bg.gain.linearRampToValueAtTime(0.068, now + 0.8);
+          bg.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+          bass.connect(bg);
+          bg.connect(lp);
+          bass.start(now);
+          bass.stop(now + 4.3);
+        } catch (err) {}
+      }
+
+      function playMelody() {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        if (Math.random() < 0.28) return;
+        try {
+          var freq = MELODY[Math.floor(Math.random() * MELODY.length)];
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.032, now + 0.045);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+          osc.connect(g);
+          g.connect(reverbNode || masterGain);
+          osc.start(now);
+          osc.stop(now + 2.4);
+        } catch (err) {}
+      }
+
+      function startMusicLoops() {
+        if (musicStarted || !audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        musicStarted = true;
+        fadeMaster(0.66, 0.95);
+        updateAudioIcon();
+        clearInterval(chordTimer);
+        clearInterval(melodyTimer);
+        playChord();
+        setTimeout(playMelody, 380);
+        chordTimer = setInterval(playChord, 4200);
+        melodyTimer = setInterval(playMelody, 2100);
+      }
+
+      function ensureAudio(isGesture) {
+        if (userMuted && !isGesture) return;
+        if (!initAudio()) return;
+        if (isGesture) unlockSilentBuffer();
+        try {
+          if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+            var p = audioCtx.resume();
+            if (p && typeof p.then === 'function') {
+              p.then(function () {
+                if (!userMuted && audioCtx && audioCtx.state === 'running') {
+                  startMusicLoops();
+                }
+                updateAudioIcon();
+              }).catch(function () {});
+            }
+          } else if (audioCtx.state === 'running' && !userMuted) {
+            startMusicLoops();
+          }
+        } catch (err) {}
+      }
+
+      function toggleAudio(e) {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        var live = Boolean(audioCtx && audioCtx.state === 'running' && musicStarted);
+        if (!live) {
+          userMuted = false;
+          ensureAudio(true);
+          if (audioCtx && audioCtx.state === 'running' && musicStarted) {
+            fadeMaster(0.66, 0.35);
+          }
+          updateAudioIcon();
+          return;
+        }
+        userMuted = !userMuted;
+        fadeMaster(userMuted ? 0.0001 : 0.66, 0.35);
+        updateAudioIcon();
+      }
+
+      // SFX Helpers (all tied to masterGain, respect mute)
+      function playTone(freq, vol, dur, type) {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        try {
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g);
+          g.connect(reverbNode || masterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.06);
+        } catch (err) {}
+      }
+
+      function sfxBtnTick() { playTone(660, 0.022, 0.09, 'sine'); }
+      function sfxTypeTick() { playTone(820 + Math.random() * 140, 0.008, 0.035, 'triangle'); }
+
+      function sfxLanternRelease() {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        try {
+          [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+            setTimeout(function () { playTone(f, 0.04, 1.35, 'triangle'); }, i * 85);
+          });
+          var now = audioCtx.currentTime;
+          var len = Math.floor(audioCtx.sampleRate * 0.9);
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          }
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          var bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(280, now);
+          bp.frequency.exponentialRampToValueAtTime(920, now + 0.9);
+          var g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(reverbNode || masterGain);
+          src.start(now);
+        } catch (err) {}
+      }
+
+      function sfxRocketWhistle() {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        try {
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.55);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.02, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+          osc.connect(g);
+          g.connect(reverbNode || masterGain);
+          osc.start(now);
+          osc.stop(now + 0.62);
+        } catch (err) {}
+      }
+
+      function sfxFireworkBoom() {
+        if (!audioCtx || audioCtx.state !== 'running' || userMuted) return;
+        try {
+          var now = audioCtx.currentTime;
+          var len = Math.floor(audioCtx.sampleRate * 0.42);
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
+          }
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          var lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(840, now);
+          var g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(reverbNode || masterGain);
+          src.start(now);
+          setTimeout(function () { playTone(1174.66, 0.022, 0.7, 'sine'); }, 60);
+        } catch (err) {}
+      }
+
+      function sfxPromiseChime() {
+        playTone(987.77, 0.03, 0.25, 'triangle');
+        setTimeout(function () { playTone(1318.5, 0.026, 0.65, 'sine'); }, 60);
+      }
+
+      function sfxGlassClink() {
+        playTone(2520, 0.08, 1.4, 'sine');
+        setTimeout(function () { playTone(3780, 0.048, 1.15, 'sine'); }, 14);
+        setTimeout(function () { playTone(1567.98, 0.022, 0.9, 'triangle'); }, 120);
+      }
+
+      // Attach persistent capture-phase retry unlock listeners (never { once: true })
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evt) {
+        document.addEventListener(evt, function (e) {
+          if (e && e.target && e.target.closest && e.target.closest('#audio-btn')) return;
+          if (userMuted) return;
+          if (audioCtx && audioCtx.state === 'running' && musicStarted) return;
+          ensureAudio(true);
+        }, { capture: true, passive: true });
+      });
+
+      document.addEventListener('DOMContentLoaded', function () { ensureAudio(false); });
+      window.addEventListener('load', function () { ensureAudio(false); });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && !userMuted) ensureAudio(false);
+      });
+
+      var audioBtn = document.getElementById('audio-btn');
+      if (audioBtn) audioBtn.addEventListener('click', toggleAudio);
+
+      /* ===================================================================
+         2. COSMIC BACKGROUND CANVAS
+         =================================================================== */
+      var canvas = document.getElementById('cosmic-canvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      var W = window.innerWidth;
+      var H = window.innerHeight;
+      var stars = [];
+      var motes = [];
+      var miniLanterns = [];
+      var shootingStars = [];
+      var rockets = [];
+      var particles = [];
+      var bubbles = [];
+      var currentScene = 0;
+
+      function resizeCanvas() {
+        if (!canvas || !ctx) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var starCount = Math.min(180, Math.max(68, Math.floor((W * H) / 7200)));
+        stars = [];
+        for (var i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 1.45 + 0.25,
+            a: Math.random() * 0.65 + 0.22,
+            spd: Math.random() * 0.002 + 0.0006,
+            ph: Math.random() * Math.PI * 2,
+            c: Math.random() > 0.78 ? '#ffdfa0' : '#f8f4ff'
+          });
+        }
+
+        motes = [];
+        for (var m = 0; m < 28; m++) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 1.8 + 0.7,
+            vx: (Math.random() - 0.5) * 0.14,
+            vy: -0.08 - Math.random() * 0.16,
+            a: Math.random() * 0.35 + 0.08
+          });
+        }
+
+        miniLanterns = [];
+        for (var l = 0; l < 14; l++) {
+          miniLanterns.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 8 + Math.random() * 11,
+            vy: 0.26 + Math.random() * 0.34,
+            sway: Math.random() * Math.PI * 2,
+            a: 0.35 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function burstParticles(x, y, count, colors, gravity, speedMin, speedMax) {
+        var g = typeof gravity === 'number' ? gravity : 0.038;
+        var sMin = typeof speedMin === 'number' ? speedMin : 1.0;
+        var sMax = typeof speedMax === 'number' ? speedMax : 4.1;
+        for (var i = 0; i < count; i++) {
+          var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+          var spd = sMin + Math.random() * (sMax - sMin);
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: Math.random() * 2.2 + 0.8,
+            c: colors[i % colors.length],
+            life: 1,
+            decay: 0.009 + Math.random() * 0.011,
+            g: g
+          });
+        }
+      }
+
+      function burstWillow(x, y) {
+        for (var i = 0; i < 68; i++) {
+          var ang = (Math.PI * 2 * i) / 68 + (Math.random() - 0.5) * 0.14;
+          var spd = 1.5 + Math.random() * 3.3;
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.5,
+            r: Math.random() * 2 + 0.8,
+            c: i % 3 === 0 ? '#f8f4ff' : '#f5cb6e',
+            life: 1,
+            decay: 0.007 + Math.random() * 0.005,
+            g: 0.064
+          });
+        }
+      }
+
+      function burstHeart(cx, cy, scale) {
+        var s = scale || 5.2;
+        var steps = 50;
+        for (var i = 0; i < steps; i++) {
+          var t = (Math.PI * 2 * i) / steps;
+          var hx = 16 * Math.pow(Math.sin(t), 3);
+          var hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          particles.push({
+            x: cx, y: cy,
+            vx: (hx * s) / 36,
+            vy: (hy * s) / 36,
+            r: 2.0 + Math.random() * 0.9,
+            c: i % 2 === 0 ? '#ffdfa0' : '#ff8fa3',
+            life: 1,
+            decay: 0.008 + Math.random() * 0.004,
+            g: 0.012
+          });
+        }
+      }
+
+      function spawnFizzBubbles(x, y, count) {
+        for (var i = 0; i < count; i++) {
+          bubbles.push({
+            x: x + (Math.random() - 0.5) * 56,
+            y: y + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -1.4 - Math.random() * 2.4,
+            r: 1.5 + Math.random() * 3.2,
+            life: 1,
+            decay: 0.008 + Math.random() * 0.009
+          });
+        }
+      }
+
+      function launchCanvasRocket(startX, targetX, targetY, onExplode) {
+        rockets.push({
+          x: startX,
+          y: H - 90,
+          tx: targetX,
+          ty: targetY,
+          progress: 0,
+          onExplode: onExplode
+        });
+      }
+
+      function animate(ts) {
+        if (ctx) {
+          ctx.clearRect(0, 0, W, H);
+
+          // Twinkling stars
+          for (var i = 0; i < stars.length; i++) {
+            var s = stars[i];
+            var tw = 0.45 + 0.55 * Math.sin(ts * s.spd + s.ph);
+            ctx.globalAlpha = s.a * tw;
+            ctx.fillStyle = s.c;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Golden dust motes
+          for (var m = 0; m < motes.length; m++) {
+            var mt = motes[m];
+            mt.x += mt.vx;
+            mt.y += mt.vy;
+            if (mt.y < -8) { mt.y = H + 8; mt.x = Math.random() * W; }
+            if (mt.x < -8) mt.x = W + 8;
+            if (mt.x > W + 8) mt.x = -8;
+            ctx.globalAlpha = mt.a;
+            ctx.fillStyle = '#ffdfa0';
+            ctx.beginPath();
+            ctx.arc(mt.x, mt.y, mt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ambient mini sky lanterns (brighter on Scene 1 & Scene 6)
+          var lanternAlphaScale = (currentScene === 1 || currentScene === 6) ? 1.0 : 0.16;
+          for (var l = 0; l < miniLanterns.length; l++) {
+            var ml = miniLanterns[l];
+            ml.y -= ml.vy;
+            ml.sway += 0.012;
+            var lx = ml.x + Math.sin(ml.sway) * 14;
+            if (ml.y < -40) { ml.y = H + 30; ml.x = Math.random() * W; }
+            ctx.globalAlpha = ml.a * lanternAlphaScale;
+            var g = ctx.createRadialGradient(lx, ml.y, 1, lx, ml.y, ml.size * 1.4);
+            g.addColorStop(0, '#fff7cf');
+            g.addColorStop(0.55, '#f5b553');
+            g.addColorStop(1, 'rgba(245,148,58,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(lx, ml.y, ml.size * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffd98a';
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(lx - ml.size * 0.42, ml.y - ml.size * 0.55, ml.size * 0.84, ml.size * 1.1, 4)
+                         : ctx.rect(lx - ml.size * 0.42, ml.y - ml.size * 0.55, ml.size * 0.84, ml.size * 1.1);
+            ctx.fill();
+          }
+
+          // Occasional shooting stars
+          if (Math.random() < 0.0024 && shootingStars.length < 1) {
+            shootingStars.push({
+              x: W * (0.4 + Math.random() * 0.55),
+              y: Math.random() * H * 0.3,
+              vx: -6.8,
+              vy: 3.6,
+              life: 1
+            });
+          }
+          for (var j = shootingStars.length - 1; j >= 0; j--) {
+            var ss = shootingStars[j];
+            ss.x += ss.vx;
+            ss.y += ss.vy;
+            ss.life -= 0.015;
+            if (ss.life <= 0) { shootingStars.splice(j, 1); continue; }
+            ctx.globalAlpha = 1;
+            var sg = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 18, ss.y - ss.vy * 18);
+            sg.addColorStop(0, 'rgba(255, 240, 200, ' + (ss.life * 0.9) + ')');
+            sg.addColorStop(1, 'rgba(245, 203, 110, 0)');
+            ctx.strokeStyle = sg;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ss.x, ss.y);
+            ctx.lineTo(ss.x - ss.vx * 18, ss.y - ss.vy * 18);
+            ctx.stroke();
+          }
+
+          // Firework comet trails
+          for (var r = rockets.length - 1; r >= 0; r--) {
+            var rk = rockets[r];
+            rk.progress += 0.032;
+            var ease = 1 - Math.pow(1 - rk.progress, 2);
+            var rx = rk.x + (rk.tx - rk.x) * ease;
+            var ry = rk.y + (rk.ty - rk.y) * ease;
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = '#fff5cc';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            particles.push({
+              x: rx, y: ry,
+              vx: (Math.random() - 0.5) * 0.6,
+              vy: 0.6 + Math.random() * 0.6,
+              r: 1.5, c: '#ffdfa0', life: 0.75, decay: 0.035, g: 0.02
+            });
+            if (rk.progress >= 1) {
+              var cb = rk.onExplode;
+              rockets.splice(r, 1);
+              if (typeof cb === 'function') cb(rk.tx, rk.ty);
+            }
+          }
+
+          // Particles
+          for (var p = particles.length - 1; p >= 0; p--) {
+            var pt = particles[p];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vy += pt.g;
+            pt.vx *= 0.986;
+            pt.life -= pt.decay;
+            if (pt.life <= 0) { particles.splice(p, 1); continue; }
+            ctx.globalAlpha = pt.life;
+            ctx.fillStyle = pt.c;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Champagne fizz bubbles
+          for (var b = bubbles.length - 1; b >= 0; b--) {
+            var bb = bubbles[b];
+            bb.x += bb.vx + Math.sin(ts * 0.008 + b) * 0.25;
+            bb.y += bb.vy;
+            bb.life -= bb.decay;
+            if (bb.life <= 0) { bubbles.splice(b, 1); continue; }
+            ctx.globalAlpha = bb.life * 0.85;
+            ctx.strokeStyle = '#ffdfa0';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(animate);
+      }
+
+      var resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeCanvas, 120);
+      });
+      resizeCanvas();
+      requestAnimationFrame(animate);
+
+      /* ===================================================================
+         3. SCENE NAVIGATION
+         =================================================================== */
+      var sceneEls = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+      var dotsNav = document.getElementById('progress-dots');
+      var backBtn = document.getElementById('back-btn');
+
+      if (dotsNav) {
+        for (var d = 0; d < TOTAL_SCENES; d++) {
+          (function (idx) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'p-dot' + (idx === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Go to scene ' + (idx + 1));
+            dot.addEventListener('click', function () {
+              sfxBtnTick();
+              goToScene(idx);
+            });
+            dotsNav.appendChild(dot);
+          })(d);
+        }
+      }
+
+      function goToScene(idx) {
+        clearAllTimers();
+        currentScene = Math.max(0, Math.min(TOTAL_SCENES - 1, idx));
+
+        sceneEls.forEach(function (el) {
+          el.classList.toggle('active', Number(el.getAttribute('data-scene')) === currentScene);
+        });
+        if (dotsNav) {
+          Array.prototype.forEach.call(dotsNav.children, function (dot, i) {
+            dot.classList.toggle('active', i === currentScene);
+          });
+        }
+        if (backBtn) backBtn.classList.toggle('visible', currentScene > 0);
+
+        switch (currentScene) {
+          case 1: resetLantern(); break;
+          case 2: startTypewriter(); break;
+          case 3: resetRockets(); break;
+          case 4: resetPromises(); break;
+          case 5: resetToast(); break;
+          case 6: startFinale(); break;
+          default: break;
+        }
+      }
+
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          sfxBtnTick();
+          goToScene(currentScene - 1);
+        });
+      }
+
+      /* ===================================================================
+         4. SCENE 0 — OPENING
+         =================================================================== */
+      document.getElementById('open-btn').addEventListener('click', function () {
+        ensureAudio(true);
+        sfxBtnTick();
+        goToScene(1);
+      });
+
+      /* ===================================================================
+         5. SCENE 1 — FLOATING SKY LANTERN (AUTO-ADVANCE ONLY, NO BUTTON)
+         =================================================================== */
+      var lanternReleased = false;
+      var heroLantern = document.getElementById('hero-lantern');
+      var s1Hint = document.getElementById('s1-hint');
+      var s1Whisper = document.getElementById('s1-whisper');
+      var s1Heading = document.getElementById('s1-heading');
+
+      function resetLantern() {
+        lanternReleased = false;
+        if (heroLantern) heroLantern.classList.remove('rising');
+        if (s1Hint) s1Hint.style.opacity = '';
+        if (s1Whisper) s1Whisper.classList.remove('show');
+        if (s1Heading) s1Heading.style.opacity = '1';
+      }
+
+      document.getElementById('lantern-trigger').addEventListener('click', function () {
+        if (lanternReleased) return;
+        lanternReleased = true;
+        ensureAudio(true);
+        sfxLanternRelease();
+
+        if (s1Hint) s1Hint.style.opacity = '0';
+        if (s1Heading) s1Heading.style.opacity = '0.35';
+        if (heroLantern) heroLantern.classList.add('rising');
+        burstParticles(W / 2, H * 0.5, 42, ['#ffdfa0', '#f5cb6e', '#fff8d6', '#ff8fa3'], 0.014, 1.2, 4.4);
+
+        schedule(function () {
+          if (s1Whisper) s1Whisper.classList.add('show');
+        }, 550);
+
+        schedule(function () {
+          if (currentScene === 1) goToScene(2);
+        }, 2700);
+      });
+
+      /* ===================================================================
+         6. SCENE 2 — A NOTE FOR YOU (TYPEWRITER, NO BOX)
+         =================================================================== */
+      var NOTE_TEXT =
+        "Siya,\n" +
+        "Thank you for ending my 2026 on the best possible note.\n" +
+        "It's all still so new, yet somehow you've already become my favourite part of every single day.\n" +
+        "In 2027 I just want more of us\u2014more laughs, more late talks, and every new first right beside you.\n\n" +
+        "P.S. I kept three more wishes up ahead, just for you.";
+
+      var noteBody = document.getElementById('note-body');
+      var noteSign = document.getElementById('note-sign');
+      var s2NextBtn = document.getElementById('s2-next-btn');
+      var typingDone = false;
+      var charIdx = 0;
+
+      function finishTypewriter() {
+        typingDone = true;
+        noteBody.textContent = NOTE_TEXT;
+        noteSign.classList.add('show');
+        s2NextBtn.classList.add('show');
+      }
+
+      function typeNextChar() {
+        if (typingDone || currentScene !== 2) return;
+        if (charIdx >= NOTE_TEXT.length) {
+          finishTypewriter();
+          return;
+        }
+        charIdx++;
+        var ch = NOTE_TEXT.charAt(charIdx - 1);
+        noteBody.innerHTML = NOTE_TEXT.slice(0, charIdx).replace(/\n/g, '<br>') + '<span class="note-cursor"></span>';
+        if (ch !== ' ' && ch !== '\n' && charIdx % 2 === 0) sfxTypeTick();
+        var delay = ch === '\n' ? 240 : (ch === '.' || ch === ',') ? 160 : 30;
+        schedule(typeNextChar, delay);
+      }
+
+      function startTypewriter() {
+        typingDone = false;
+        charIdx = 0;
+        noteBody.innerHTML = '<span class="note-cursor"></span>';
+        noteSign.classList.remove('show');
+        s2NextBtn.classList.remove('show');
+        schedule(typeNextChar, 360);
+      }
+
+      document.getElementById('note-wrap').addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        if (!typingDone) finishTypewriter();
+      });
+      s2NextBtn.addEventListener('click', function () {
+        sfxBtnTick();
+        goToScene(3);
+      });
+
+      /* ===================================================================
+         7. SCENE 3 — 3 FIREWORK ROCKETS
+         =================================================================== */
+      var WISHES = [
+        'Blessed with peace and love',
+        'Laughs that never run out',
+        'Always right here with you'
+      ];
+      var launchedMap = {};
+      var launchedCount = 0;
+      var s3Hint = document.getElementById('s3-hint');
+      var s3NextBtn = document.getElementById('s3-next-btn');
+      var rocketBtns = Array.prototype.slice.call(document.querySelectorAll('.rocket-btn'));
+
+      function resetRockets() {
+        launchedMap = {};
+        launchedCount = 0;
+        rocketBtns.forEach(function (b) { b.classList.remove('launched'); });
+        for (var i = 0; i < 3; i++) {
+          var wl = document.getElementById('wish-' + i);
+          if (wl) { wl.textContent = ''; wl.classList.remove('show'); }
+        }
+        if (s3Hint) { s3Hint.textContent = 'Tap each rocket to launch'; s3Hint.style.opacity = ''; }
+        if (s3NextBtn) s3NextBtn.classList.remove('show');
+      }
+
+      rocketBtns.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var idx = Number(btn.getAttribute('data-idx'));
+          if (launchedMap[idx]) return;
+          launchedMap[idx] = true;
+          launchedCount++;
+          btn.classList.add('launched');
+          ensureAudio(true);
+          sfxRocketWhistle();
+
+          var rect = btn.getBoundingClientRect();
+          var tx = idx === 0 ? W * 0.28 : idx === 1 ? W * 0.5 : W * 0.72;
+          var ty = H * 0.3;
+
+          launchCanvasRocket(rect.left + rect.width / 2, tx, ty, function (ex, ey) {
+            sfxFireworkBoom();
+            if (idx === 0) {
+              burstWillow(ex, ey);
+            } else if (idx === 1) {
+              burstParticles(ex, ey, 64, ['#ff8fa3', '#c792ea', '#ffdfa0', '#f8f4ff'], 0.044, 1.4, 4.4);
+            } else {
+              burstHeart(ex, ey, 5.4);
+            }
+            var wl = document.getElementById('wish-' + idx);
+            if (wl) {
+              wl.textContent = WISHES[idx];
+              wl.classList.add('show');
+            }
+          });
+
+          if (launchedCount < 3) {
+            if (s3Hint) s3Hint.textContent = (3 - launchedCount) + ' more to launch';
+          } else {
+            if (s3Hint) s3Hint.style.opacity = '0';
+            schedule(function () { s3NextBtn.classList.add('show'); }, 1250);
+          }
+        });
+      });
+
+      // Bonus tiny sparks when tapping empty sky in Scene 3
+      document.getElementById('scene-3').addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        burstParticles(e.clientX, e.clientY, 18, ['#ffdfa0', '#f5cb6e', '#ff8fa3'], 0.05, 0.8, 2.8);
+      });
+
+      s3NextBtn.addEventListener('click', function () {
+        sfxBtnTick();
+        goToScene(4);
+      });
+
+      /* ===================================================================
+         8. SCENE 4 — PROMISE CARDS
+         =================================================================== */
+      var PROMISES = [
+        'Holding your hand, always',
+        'Listening\u2014really listening\u2014every single time',
+        'Turning ordinary days into memories',
+        'Never letting a goodnight go unsent',
+        'Choosing you through every season of 2027'
+      ];
+      var promiseStage = document.getElementById('promise-stage');
+      var promiseIdxEl = document.getElementById('promise-idx');
+      var s4Hint = document.getElementById('s4-hint');
+      var s4NextBtn = document.getElementById('s4-next-btn');
+      var pIdx = 0;
+
+      function resetPromises() {
+        pIdx = 0;
+        promiseStage.innerHTML = '';
+        PROMISES.forEach(function (txt, i) {
+          var card = document.createElement('div');
+          card.className = 'promise-card' + (i === 0 ? ' active' : '');
+          card.innerHTML = '<div class="promise-seal">&#9829;</div><div class="promise-text">' + txt + '</div>';
+          promiseStage.appendChild(card);
+        });
+        promiseIdxEl.textContent = '1 / ' + PROMISES.length;
+        s4Hint.textContent = 'Tap the card';
+        s4NextBtn.classList.remove('show');
+      }
+
+      function nextPromise() {
+        ensureAudio(true);
+        sfxPromiseChime();
+        var rect = promiseStage.getBoundingClientRect();
+        burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 24, ['#ffdfa0', '#f5cb6e', '#fff8d6'], 0.03, 0.9, 3.2);
+
+        if (pIdx >= PROMISES.length - 1) return;
+        var cards = promiseStage.children;
+        cards[pIdx].classList.remove('active');
+        cards[pIdx].classList.add('exit');
+        pIdx++;
+        cards[pIdx].classList.add('active');
+        promiseIdxEl.textContent = (pIdx + 1) + ' / ' + PROMISES.length;
+
+        if (pIdx === PROMISES.length - 1) {
+          s4Hint.textContent = 'Every promise, just for you';
+          schedule(function () { s4NextBtn.classList.add('show'); }, 450);
+        }
+      }
+
+      promiseStage.addEventListener('click', nextPromise);
+      promiseStage.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextPromise(); }
+      });
+      s4NextBtn.addEventListener('click', function () {
+        sfxBtnTick();
+        goToScene(5);
+      });
+
+      /* ===================================================================
+         9. SCENE 5 — MIDNIGHT CHAMPAGNE TOAST
+         =================================================================== */
+      var toasted = false;
+      var flutesStage = document.getElementById('flutes-stage');
+      var toastBtn = document.getElementById('toast-btn');
+      var s5Sub = document.getElementById('s5-sub');
+
+      function resetToast() {
+        toasted = false;
+        flutesStage.classList.remove('clinked');
+        s5Sub.textContent = "And to every dream that's yours in 2027.";
+        toastBtn.innerHTML = 'Make a toast &#129346;';
+      }
+
+      toastBtn.addEventListener('click', function () {
+        if (toasted) {
+          sfxBtnTick();
+          goToScene(6);
+          return;
+        }
+        toasted = true;
+        ensureAudio(true);
+        flutesStage.classList.add('clinked');
+        var rect = flutesStage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + 56;
+
+        schedule(function () {
+          sfxGlassClink();
+          spawnFizzBubbles(cx, cy, 28);
+          burstParticles(cx, cy, 38, ['#ffdfa0', '#f5cb6e', '#f8f4ff'], 0.025, 1.0, 3.6);
+        }, 260);
+
+        schedule(function () {
+          s5Sub.textContent = 'Cheers to every moment ahead of us.';
+          toastBtn.innerHTML = 'One last thing &rarr;';
+        }, 620);
+      });
+
+      /* ===================================================================
+         10. SCENE 6 — 2-BEAT POETIC FINALE
+         =================================================================== */
+      var beat1 = document.getElementById('finale-beat-1');
+      var beat2 = document.getElementById('finale-beat-2');
+      var b10 = document.getElementById('b1-0');
+      var b11 = document.getElementById('b1-1');
+      var finaleHeartInterval = null;
+
+      function startFinale() {
+        clearInterval(finaleHeartInterval);
+        beat1.style.opacity = '1';
+        beat1.style.pointerEvents = 'auto';
+        beat2.classList.remove('show');
+        b10.classList.remove('show');
+        b11.classList.remove('show');
+
+        schedule(function () { b10.classList.add('show'); }, 240);
+        schedule(function () { b11.classList.add('show'); }, 1050);
+
+        schedule(function () {
+          beat1.style.opacity = '0';
+          beat1.style.pointerEvents = 'none';
+          beat2.classList.add('show');
+          burstHeart(W / 2, H * 0.34, 4.8);
+          sfxPromiseChime();
+
+          finaleHeartInterval = setInterval(function () {
+            if (currentScene !== 6) { clearInterval(finaleHeartInterval); return; }
+            burstHeart(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.32), 3.4);
+          }, 4200);
+        }, 2700);
+      }
+
+      document.getElementById('replay-btn').addEventListener('click', function () {
+        clearInterval(finaleHeartInterval);
+        sfxBtnTick();
+        goToScene(0);
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' && currentScene < TOTAL_SCENES - 1) goToScene(currentScene + 1);
+        else if (e.key === 'ArrowLeft' && currentScene > 0) goToScene(currentScene - 1);
+      });
+    })();
+  </script>
+</body>
+</html>
